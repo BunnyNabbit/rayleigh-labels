@@ -347,6 +347,7 @@ export class ConfigurationModal extends BaseMenuModal {
 		this.addSetting(new NumberRangeSetting("videoSeekSeconds", "Video seek increment in seconds", 3, 0, 60))
 		this.addSetting(new TextSetting("blurLabels", "Blur labels (Comma separated)", "!hide,!warn"))
 		this.addSetting(new TextSetting("priorityTags", "Prioritize post subject tags (Comma separated)", "priority"))
+		this.addSetting(new TextSetting("defaultSearchQuery", "Default search query", ""))
 		this.addSetting(new NumberRangeSetting("gridX", "Escalation grid X", 3, 1, 8))
 		this.addSetting(new NumberRangeSetting("gridY", "Escalation grid Y", 3, 1, 8))
 		this.addSetting(new SelectSetting("queue", "Queue", "open", { list: ["open", "escalated", "no review"] }))
