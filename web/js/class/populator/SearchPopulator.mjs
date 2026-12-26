@@ -73,11 +73,12 @@ export class SearchPopulator extends BaseQueuePopulator {
 				throw error
 			})
 			for (const post of result.data.posts) {
-				if (urisSeen.has(post.uri)) continue
-				urisSeen.add(post.uri)
+				const deduplicateIdentifier = post.uri.replace("at://did:", "").replace("/app.bsky.feed.post/", "") // Try to save on memory?
+				if (urisSeen.has(deduplicateIdentifier)) continue
 				// check if acknowledged before
 				db.acknowledgedPosts.get(post.uri).then((acknowledgedRecord) => {
 					if (!acknowledgedRecord) {
+						urisSeen.add(deduplicateIdentifier)
 						let hasLabel = false
 						post.labels.forEach((label) => {
 							if (this.labelValues.has(label.val)) hasLabel = true
