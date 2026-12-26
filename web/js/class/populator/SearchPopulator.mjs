@@ -59,6 +59,11 @@ export class SearchPopulator extends BaseQueuePopulator {
 		query.split(",").forEach((eachQuery) => {
 			this.cursors.push(new Cursor(this, eachQuery))
 		})
+		/**Used for deduplicating posts, since they now come from multiple queries.
+		 *
+		 * @type {Set<string>}
+		 */
+		const urisSeen = new Set()
 		while (true) {
 			await SearchPopulator.sleep(SearchPopulator.searchDelay) // Avoid hammering the API too fast
 			const cursor = this.pickRandomRemainingCursor()
@@ -68,9 +73,11 @@ export class SearchPopulator extends BaseQueuePopulator {
 				throw error
 			})
 			for (const post of result.data.posts) {
+				if (urisSeen.has(post.uri)) continue
+				urisSeen.add(post.uri)
 				// check if acknowledged before
-				db.acknowledgedPosts.get(post.uri).then((ack) => {
-					if (!ack) {
+				db.acknowledgedPosts.get(post.uri).then((acknowledgedRecord) => {
+					if (!acknowledgedRecord) {
 						let hasLabel = false
 						post.labels.forEach((label) => {
 							if (this.labelValues.has(label.val)) hasLabel = true
