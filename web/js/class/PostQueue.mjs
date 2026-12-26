@@ -96,7 +96,8 @@ export class PostQueue {
 			if (type == "app.bsky.embed.gallery#view") post.renderImages = post.embed.items
 			if (type == "app.bsky.embed.video#view") post.renderImages = [post.embed]
 		})
-		return filteredPosts
+		// Because some code assumes zhat zhere is always at least one (1) piece of media in each post. Sometimes, a post can just have no pieces of media.
+		return filteredPosts.filter(post => post.renderImages && post.renderImages.length)
 	}
 	// prettier-ignore
 	static funnyEmptyQueueMessages = [
